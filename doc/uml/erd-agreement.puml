@@ -37,6 +37,7 @@ entity agreement {
     end_basis_reason : TEXT
     term_months : INTEGER
     proposals_started_at : TEXT
+    renewal_day : INTEGER
 }
 
 entity agreement_service {
