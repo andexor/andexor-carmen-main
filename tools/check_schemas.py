@@ -148,7 +148,19 @@ check("reopening clears closed_at and total_deal_time", c.execute("SELECT closed
 expect(c, "UPDATE ai_run SET finished_at=NULL WHERE id='run-d1'", False, "run finish time cleared")
 check("clearing finished_at clears duration_ms", c.execute("SELECT duration_ms IS NULL FROM ai_run WHERE id='run-d1'").fetchone()[0] == 1)
 names = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='index'")}
-check("the four foreign key indexes exist", {"activity_contact_idx", "activity_deal_idx", "enrichment_ai_run_idx", "rubric_answer_run_idx"} <= names)
+check("the four foreign key indexes exist", {"activity_contact_id_idx", "activity_deal_id_idx", "enrichment_fact_ai_run_id_idx", "rubric_answer_ai_run_id_idx"} <= names)
+# Constitution, principle V: an index is named with the full name of its table, then its columns in
+# order, then _idx, or _uq when it is unique.
+misnamed = []
+for name, table, sql in c.execute("SELECT name, tbl_name, sql FROM sqlite_master WHERE type='index' AND sql IS NOT NULL ORDER BY name"):
+    made = re.match(r"CREATE (UNIQUE )?INDEX \S+ ON \S+\s*\((.*?)\)", sql, re.S | re.I)
+    columns = [re.sub(r"\s+(ASC|DESC|COLLATE \w+)", "", column.strip(), flags=re.I) for column in made.group(2).split(",")] if made else []
+    wanted = f"{table}_{'_'.join(columns)}_{'uq' if made and made.group(1) else 'idx'}"
+    if name != wanted:
+        misnamed.append(f"{name} should be {wanted}")
+check("every index is named by its table and its columns", not misnamed)
+for line in misnamed:
+    print(f"    {line}")
 check("schema_migration lists every migration", [r[0] for r in c.execute("SELECT version FROM schema_migration ORDER BY version")] == [m[0] for m in files])
 
 # Migration 0003 (issue #20): an SRT violation names the rejected value.
