@@ -151,7 +151,7 @@ names = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='ind
 check("the four foreign key indexes exist", {"activity_contact_id_idx", "activity_deal_id_idx", "enrichment_fact_ai_run_id_idx", "rubric_answer_ai_run_id_idx"} <= names)
 # Constitution, principle V: an index is named with the full name of its table, then its columns in
 # order, then _idx, or _uq when it is unique.
-misnamed = []
+misnamed: list[str] = []
 for name, table, sql in c.execute("SELECT name, tbl_name, sql FROM sqlite_master WHERE type='index' AND sql IS NOT NULL ORDER BY name"):
     made = re.match(r"CREATE (UNIQUE )?INDEX \S+ ON \S+\s*\((.*?)\)", sql, re.S | re.I)
     columns = [re.sub(r"\s+(ASC|DESC|COLLATE \w+)", "", column.strip(), flags=re.I) for column in made.group(2).split(",")] if made else []
