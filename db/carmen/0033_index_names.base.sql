@@ -10,9 +10,10 @@
 
 
 -- Constitution 2.2.0, principle V: an index is named with the full name of its table, then its
--- columns in order, then _idx, or _uq when it is unique. These 24 indexes were made before that
+-- columns in order, then _idx, or _uq when it is unique. An index with a condition (WHERE) adds
+-- one word for the condition before that ending. These 25 indexes were made before that
 -- rule. Each is dropped and made again under its new name, with the same table, the same columns,
--- and the same condition; nothing else changes. The other 7 indexes already follow the rule.
+-- and the same condition; nothing else changes. The other 6 indexes already follow the rule.
 -- Issue #93.
 
 DROP INDEX activity_company_idx;
@@ -42,6 +43,9 @@ CREATE INDEX ai_run_ai_model_id_kind_idx ON ai_run(ai_model_id, kind);
 DROP INDEX ai_run_fact_idx;
 CREATE INDEX ai_run_fact_ai_run_id_idx ON ai_run_fact(ai_run_id);
 
+DROP INDEX company_domain_uq;
+CREATE UNIQUE INDEX company_domain_active_uq ON company(domain) WHERE domain IS NOT NULL AND archived_at IS NULL;
+
 DROP INDEX company_scores_idx;
 CREATE INDEX company_fit_score_need_score_idx ON company(fit_score, need_score);
 
@@ -49,7 +53,7 @@ DROP INDEX contact_company_idx;
 CREATE INDEX contact_company_id_idx ON contact(company_id);
 
 DROP INDEX contact_primary_uq;
-CREATE UNIQUE INDEX contact_company_id_uq ON contact(company_id) WHERE is_primary = 1;
+CREATE UNIQUE INDEX contact_company_id_primary_uq ON contact(company_id) WHERE is_primary = 1;
 
 DROP INDEX deal_company_idx;
 CREATE INDEX deal_company_id_idx ON deal(company_id);

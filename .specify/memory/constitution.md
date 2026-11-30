@@ -44,7 +44,9 @@ its column definition MUST carry a `-- SRT domain: X` comment naming the domain.
 Adding a code is a migration. Runtime code MUST NOT issue Data Definition Language (DDL).
 Identifiers the system generates MUST be lowercase.
 An index MUST be named with the full name of its table, then its columns in order, then `_idx`,
-or `_uq` when it is unique: `enrichment_fact_key_idx` on `enrichment_fact(key)`.
+or `_uq` when it is unique: `enrichment_fact_key_idx` on `enrichment_fact(key)`. An index with a
+condition (`WHERE`) MUST add one word for that condition before the ending, and no other index
+may: `contact_company_id_primary_uq` on `contact(company_id) WHERE is_primary = 1`.
 `tools/check_schemas.py` MUST fail for an index that is named otherwise.
 Rationale: least privilege by construction, and one place to look for what a value can be.
 
