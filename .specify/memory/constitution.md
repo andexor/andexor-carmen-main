@@ -82,7 +82,9 @@ a known cause MUST be answered with its own status and code. A 500 answer and a 
 be rare and intended, never the default: a catch-all handler alone is not enough. Bad input MUST be
 refused at the boundary, and the database's constraints are the last line behind that.
 Rationale: operators get located detail from the logs, and a dependency problem cannot cascade
-into a failing health check. An error that is prevented needs no handler.
+into a failing health check. Prevention is added to handling and does not replace it: a handler
+stays also where an error is believed to be prevented, unless it can be shown with little effort
+that the call cannot fail.
 
 ### IX. Repeatable Scripts
 Every setup script MUST be idempotent. Names MUST be read from configuration, not hard-coded. Every

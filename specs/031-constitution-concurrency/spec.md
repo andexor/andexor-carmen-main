@@ -35,7 +35,7 @@ Author: Ed Jenkins
 ## Requirements
 
 - **FR-001**: Principle XI, "Writes Hold Under Concurrency and Lose No Data (API)", is added. It states that every condition a write depends on is checked in the write's own statement or transaction, that an entry is written under the same condition as its change, that such a handler has a test with a change in between, and the rules that prevent data loss.
-- **FR-002**: Principle VIII gains what a failure's log line holds, that a known cause has its own status and code, that a 500 answer and a silent failure are rare and intended, and that bad input is refused at the boundary.
+- **FR-002**: Principle VIII gains what a failure's log line holds, that a known cause has its own status and code, that a 500 answer and a silent failure are rare and intended, and that bad input is refused at the boundary. Prevention is added to handling and does not replace it: a handler stays unless it can be shown with little effort that the call cannot fail (Ed, 2026-11-30).
 - **FR-003**: The delivery workflow gains two rules: a specification and a plan answer "how does this break?" before code, with one more read of the whole design before tasks; and a problem seen twice is fixed as a class.
 - **FR-004**: The version is 2.4.0 (MINOR: a principle is added). The child repos receive the copy when work next begins in them.
 
